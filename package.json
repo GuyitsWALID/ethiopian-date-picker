@@ -1,6 +1,6 @@
 {
   "name": "ethiopian-date-picker-react",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "An Amharic Ethiopian calendar date picker for React",
   "type": "module",
   "license": "MIT",
@@ -9,8 +9,18 @@
     "type": "git",
     "url": "git+https://github.com/GuyitsWALID/ethiopian-date-picker.git"
   },
-  "keywords": ["ethiopian-calendar", "ethiopic", "amharic", "date-picker", "react"],
-  "files": ["dist/EthiopianDatePicker.js", "dist/EthiopianDatePicker.d.ts", "dist/picker.css"],
+  "keywords": [
+    "ethiopian-calendar",
+    "ethiopic",
+    "amharic",
+    "date-picker",
+    "react"
+  ],
+  "files": [
+    "dist/EthiopianDatePicker.js",
+    "dist/EthiopianDatePicker.d.ts",
+    "dist/picker.css"
+  ],
   "types": "./dist/EthiopianDatePicker.d.ts",
   "exports": {
     ".": {
@@ -19,7 +29,9 @@
     },
     "./styles.css": "./dist/picker.css"
   },
-  "sideEffects": ["**/*.css"],
+  "sideEffects": [
+    "**/*.css"
+  ],
   "scripts": {
     "build": "tsc && node build.mjs",
     "build:demo": "npm run build && node build.mjs demo",

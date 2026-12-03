@@ -12,7 +12,7 @@ function Preview() {
         label="ቀን ይምረጡ"
         value={date}
         onChange={setDate}
-        min="2023-09-06"
+        min="2022-09-11"
         max="2023-09-15"
         today="2023-09-12"
       />
