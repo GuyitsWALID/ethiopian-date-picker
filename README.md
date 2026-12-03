@@ -10,7 +10,7 @@ An Amharic Ethiopian calendar for React. It renders all 13 months, handles the s
 npm install ethiopian-date-picker-react
 ```
 
-Requires React 18 or 19 and a browser with native dialog and `Intl` Ethiopic calendar support.
+Requires React 18 or 19 and a browser with native popover and `Intl` Ethiopic calendar support.
 
 ```tsx
 "use client";
@@ -35,9 +35,9 @@ export function WorkDate() {
 
 Use `value=""` for an empty field. Dates and the optional inclusive bounds `min` and `max` use Gregorian `YYYY-MM-DD` in Ethiopian calendar years 1 through 9990. The optional `today` prop overrides the current date in Addis Ababa. Pass `required` to have native form validation open the picker when submission needs a date. Read the selected date from controlled state when submitting.
 
-Use the month menu or arrow buttons to browse, or enter an Ethiopian year and press Enter to jump to it. Arrow keys move by day or week within the visible month, and Home and End move to the edges of the week. Click or tap outside the calendar, or press Escape, to close it.
+Use the arrow buttons to browse months. Select the month and year heading to enter an Ethiopian year, then press Enter to jump to it. Arrow keys move by day or week within the visible month, and Home and End move to the edges of the week. Click or tap outside the calendar, or press Escape, to close it.
 
-Override `--ethiopian-picker-ink`, `--ethiopian-picker-border`, `--ethiopian-picker-grid`, `--ethiopian-picker-surface`, `--ethiopian-picker-tint`, `--ethiopian-picker-accent`, `--ethiopian-picker-selected-text`, or `--ethiopian-picker-focus` on an ancestor to match your app.
+Override `--ethiopian-picker-ink`, `--ethiopian-picker-border`, `--ethiopian-picker-surface`, `--ethiopian-picker-tint`, `--ethiopian-picker-accent`, `--ethiopian-picker-selected-text`, or `--ethiopian-picker-focus` on an ancestor to match your app.
 
 ## Build locally
 

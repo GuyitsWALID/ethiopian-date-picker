@@ -1,7 +1,7 @@
 "use client";
 
-import {useId, useRef, useState, type KeyboardEvent} from "react";
-import {ethiopianMonthDays, ethiopianMonthNames, isDateInRange, toEthiopianDate, toGregorianDate} from "./calendar";
+import {useEffect, useId, useRef, useState, type KeyboardEvent} from "react";
+import {ethiopianMonthDays, isDateInRange, toEthiopianDate, toGregorianDate} from "./calendar";
 
 export type EthiopianDatePickerProps = {
   label: string;
@@ -22,7 +22,6 @@ const addisDate = new Intl.DateTimeFormat("sv-SE", {
   timeZone: "Africa/Addis_Ababa", year: "numeric", month: "2-digit", day: "2-digit",
 });
 const weekdays = ["ሰ", "ማ", "ረ", "ሐ", "ዓ", "ቅ", "እ"];
-const months = ethiopianMonthNames();
 
 function utcDate(iso: string) {
   return new Date(`${iso}T00:00:00Z`);
@@ -34,16 +33,11 @@ function shiftDay(iso: string, offset: number) {
   return date.toISOString().slice(0, 10);
 }
 
-function isOutside(dialog: HTMLDialogElement, x: number, y: number) {
-  const {left, right, top, bottom} = dialog.getBoundingClientRect();
-  return x < left || x >= right || y < top || y >= bottom;
-}
-
 export function EthiopianDatePicker({label, value, onChange, min, max, today, required}: EthiopianDatePickerProps) {
   const dialogId = useId();
-  const dialog = useRef<HTMLDialogElement>(null);
+  const dialog = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const pressedOutside = useRef(false);
+  const yearButton = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<string>();
   const [focused, setFocused] = useState<string>();
@@ -70,30 +64,63 @@ export function EthiopianDatePicker({label, value, onChange, min, max, today, re
   const canGoBack = (!min || first > min) && (month.year > 1 || month.month > 1);
   const canGoForward = (!max || last < max) && (month.year < 9990 || month.month < 13);
 
-  function showMonth(year: number, monthNumber: number) {
-    const firstOfMonth = toGregorianDate({year, month: monthNumber, day: 1});
-    if (firstOfMonth) {
-      setView(min && firstOfMonth < min ? min : max && firstOfMonth > max ? max : firstOfMonth);
+  useEffect(() => {
+    const panel = dialog.current;
+    const field = trigger.current;
+    if (!panel || !field) return;
+    field.popoverTargetElement = panel;
+
+    function position() {
+      if (!panel || !field) return;
+      const rect = field.getBoundingClientRect();
+      const viewport = document.documentElement.clientWidth;
+      const width = Math.min(Math.max(rect.width, 272), 352, viewport - 16);
+      panel.style.setProperty("--popover-left", `${Math.max(8, Math.min(rect.left, viewport - width - 8))}px`);
+      panel.style.setProperty("--popover-top", `${rect.bottom + 6}px`);
+      panel.style.setProperty("--popover-width", `${width}px`);
     }
-  }
+
+    function toggle(event: ToggleEvent) {
+      const showing = event.newState === "open";
+      setOpen(showing);
+      if (showing) {
+        panel?.querySelector<HTMLButtonElement>("button[data-active-day]")?.focus({preventScroll: true});
+        window.addEventListener("scroll", position, true);
+        window.addEventListener("resize", position);
+      } else {
+        setView(undefined);
+        setFocused(undefined);
+        setYearDraft(undefined);
+        window.removeEventListener("scroll", position, true);
+        window.removeEventListener("resize", position);
+      }
+    }
+
+    panel.addEventListener("beforetoggle", position);
+    panel.addEventListener("toggle", toggle);
+    return () => {
+      field.popoverTargetElement = null;
+      panel.removeEventListener("beforetoggle", position);
+      panel.removeEventListener("toggle", toggle);
+      window.removeEventListener("scroll", position, true);
+      window.removeEventListener("resize", position);
+    };
+  }, []);
 
   function commitYear() {
     const year = Number(yearDraft);
     if (Number.isInteger(year) && year >= minYear && year <= maxYear && year !== month.year) {
-      showMonth(year, month.month);
+      const firstOfMonth = toGregorianDate({year, month: month.month, day: 1});
+      if (firstOfMonth) {
+        setView(min && firstOfMonth < min ? min : max && firstOfMonth > max ? max : firstOfMonth);
+      }
     }
     setYearDraft(undefined);
   }
 
-  function show() {
-    if (dialog.current?.open) return;
-    dialog.current?.showModal();
-    dialog.current?.querySelector<HTMLButtonElement>('button[data-active-day]')?.focus();
-    setOpen(true);
-  }
-
   function select(iso: string) {
-    dialog.current?.close();
+    dialog.current?.hidePopover();
+    trigger.current?.focus();
     if (iso !== value) onChange(iso);
   }
 
@@ -111,47 +138,34 @@ export function EthiopianDatePicker({label, value, onChange, min, max, today, re
   return (
     <div className="ethiopian-picker" lang="am">
       <button ref={trigger} type="button" className="ethiopian-picker-trigger" aria-label={`${label}, ${selectedLabel}`}
-        aria-haspopup="dialog" aria-expanded={open} aria-controls={dialogId} onClick={show}>
-        <span className="ethiopian-picker-icon" aria-hidden="true" />
+        aria-haspopup="dialog" aria-expanded={open} aria-controls={dialogId}>
         <span>{selectedLabel}</span>
-        <span className="ethiopian-picker-caret" aria-hidden="true" />
+        <span className="ethiopian-picker-icon" aria-hidden="true" />
       </button>
       {required && <input className="ethiopian-picker-validation" type="date" aria-label={label} aria-hidden="true" tabIndex={-1}
-        required min={min} max={max} value={value} onChange={() => {}} onInvalid={(event) => {event.preventDefault(); show();}} />}
-      <dialog ref={dialog} id={dialogId} className="ethiopian-picker-dialog" aria-label="የኢትዮጵያ ዘመን አቆጣጠር"
-        onPointerDown={(event) => {
-          pressedOutside.current = event.target === event.currentTarget && isOutside(event.currentTarget, event.clientX, event.clientY);
-        }}
-        onClick={(event) => {
-          if (pressedOutside.current && event.target === event.currentTarget && isOutside(event.currentTarget, event.clientX, event.clientY)) {
-            event.currentTarget.close();
-          }
-          pressedOutside.current = false;
-        }}
-        onClose={() => {
-          setOpen(false);
-          setView(undefined);
-          setFocused(undefined);
-          setYearDraft(undefined);
-          trigger.current?.focus();
-        }}>
+        required min={min} max={max} value={value} onChange={() => {}} onInvalid={(event) => {
+          event.preventDefault();
+          if (!dialog.current?.matches(":popover-open")) dialog.current?.showPopover();
+        }} />}
+      <div ref={dialog} id={dialogId} role="dialog" popover="auto" className="ethiopian-picker-dialog" aria-label="የኢትዮጵያ ዘመን አቆጣጠር">
         <header className="ethiopian-picker-header">
-          <select aria-label="ወር" value={month.month} onChange={(event) => showMonth(month.year, Number(event.target.value))}>
-            {months.map((name, index) => {
-              const number = index + 1;
-              const before = earliest?.year === month.year && number < earliest.month;
-              const after = latest?.year === month.year && number > latest.month;
-              return <option key={number} value={number} disabled={before || after}>{name}</option>;
-            })}
-          </select>
-          <input type="number" aria-label="ዓመት" min={minYear} max={maxYear} step={1} value={yearDraft ?? month.year}
-            onChange={(event) => setYearDraft(event.target.value)} onBlur={commitYear}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                event.preventDefault();
-                event.currentTarget.blur();
-              }
-            }} />
+          {yearDraft === undefined ? (
+            <button ref={yearButton} type="button" className="ethiopian-picker-heading" aria-label={`${monthLabel.format(utcDate(first))}፣ ዓመት ይምረጡ`}
+              onClick={() => setYearDraft(String(month.year))}>
+              {monthLabel.format(utcDate(first))} <span aria-hidden="true">⌄</span>
+            </button>
+          ) : (
+            <input autoFocus type="number" aria-label="ዓመት" min={minYear} max={maxYear} step={1} value={yearDraft}
+              onFocus={(event) => event.currentTarget.select()}
+              onChange={(event) => setYearDraft(event.target.value)} onBlur={commitYear}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  commitYear();
+                  requestAnimationFrame(() => yearButton.current?.focus());
+                }
+              }} />
+          )}
           <button type="button" className="ethiopian-picker-nav" aria-label="ያለፈው ወር" aria-disabled={!canGoBack}
             onClick={() => {if (canGoBack) setView(shiftDay(first, -1));}}>‹</button>
           <button type="button" className="ethiopian-picker-nav" aria-label="ቀጣዩ ወር" aria-disabled={!canGoForward}
@@ -179,7 +193,7 @@ export function EthiopianDatePicker({label, value, onChange, min, max, today, re
         {isDateInRange(currentDay, min, max) && <footer className="ethiopian-picker-footer">
           <button type="button" onClick={() => select(currentDay)}>ዛሬ</button>
         </footer>}
-      </dialog>
+      </div>
     </div>
   );
 }
