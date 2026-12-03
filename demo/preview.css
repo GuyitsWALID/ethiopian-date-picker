@@ -31,11 +31,20 @@ header > p[lang="am"] {
   font-size: 1rem;
 }
 
-.install-command {
-  display: inline-block;
-  box-sizing: border-box;
+.installation {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) auto;
+  align-items: center;
+  column-gap: 0.5rem;
+  width: fit-content;
   max-width: 100%;
-  margin: 0 0 1rem;
+  margin-bottom: 1rem;
+}
+
+.install-command {
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
   padding: 0.5rem 0.75rem;
   border: 1px solid #e5e5e5;
   border-radius: 0.5rem;
@@ -43,6 +52,35 @@ header > p[lang="am"] {
   font-size: 0.9375rem;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.installation button {
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d9d9d9;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: inherit;
+  font: 600 0.875rem/1.25 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.installation button:hover {
+  background: #f3f3f3;
+}
+
+.installation button:focus-visible {
+  outline: 2px solid #303030;
+  outline-offset: 2px;
+}
+
+.install-feedback {
+  grid-column: 1 / -1;
+  font-size: 0.875rem;
+}
+
+.install-feedback:not(:empty) {
+  margin-top: 0.375rem;
 }
 
 nav {
