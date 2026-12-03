@@ -46,6 +46,7 @@
 }
 
 .ethiopian-picker-dialog {
+  --ethiopian-picker-header-ink: #303030;
   box-sizing: border-box;
   position: fixed;
   inset: auto;
@@ -71,19 +72,6 @@
   gap: 0.25rem;
 }
 
-.ethiopian-picker-header input {
-  box-sizing: border-box;
-  width: 6rem;
-  min-width: 0;
-  min-height: 36px;
-  padding: 0 0.375rem;
-  border: 1px solid var(--ethiopian-picker-border, #d4c5aa);
-  border-radius: 0.5rem;
-  background: var(--ethiopian-picker-surface, #fff);
-  color: inherit;
-  font: 600 0.8125rem/1.25 system-ui, sans-serif;
-}
-
 .ethiopian-picker-announcement {
   position: absolute;
   width: 1px;
@@ -103,20 +91,87 @@
 }
 
 .ethiopian-picker-dialog .ethiopian-picker-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   justify-self: start;
   padding-inline: 0.375rem;
   text-align: start;
+  color: var(--ethiopian-picker-header-ink);
   font-size: 0.875rem;
 }
 
-.ethiopian-picker-heading span {
-  margin-inline-start: 0.25rem;
-  color: var(--ethiopian-picker-focus, #358e50);
+.ethiopian-picker-chevron {
+  width: 0.375rem;
+  height: 0.375rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+
+.ethiopian-picker-heading[aria-expanded="true"] .ethiopian-picker-chevron {
+  transform: translateY(1px) rotate(225deg);
+}
+
+.ethiopian-picker-chevron-back {
+  transform: rotate(135deg);
+}
+
+.ethiopian-picker-chevron-next {
+  transform: rotate(-45deg);
 }
 
 .ethiopian-picker-dialog .ethiopian-picker-nav {
-  font-size: 1.5rem;
-  line-height: 1;
+  display: grid;
+  place-items: center;
+  color: var(--ethiopian-picker-header-ink);
+}
+
+.ethiopian-picker-years {
+  height: clamp(72px, calc(100dvh - var(--popover-top) - 64px), 252px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  margin-bottom: 0.25rem;
+  padding-inline: 0.25rem;
+}
+
+.ethiopian-picker-year-spacer {
+  position: relative;
+}
+
+.ethiopian-picker-year-options {
+  position: absolute;
+  inset-inline: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  column-gap: 0.25rem;
+}
+
+.ethiopian-picker-year-options [role="option"] {
+  display: grid;
+  min-height: 32px;
+  place-items: center;
+  border-radius: 1rem;
+  cursor: pointer;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ethiopian-picker-year-options [role="option"]:hover:not([aria-selected="true"]) {
+  background: #f0f0f0;
+}
+
+.ethiopian-picker-year-options [aria-selected="true"] {
+  color: #fff;
+  background: var(--ethiopian-picker-header-ink);
+}
+
+.ethiopian-picker-years:focus-visible [data-active="true"] {
+  outline: 2px solid var(--ethiopian-picker-header-ink);
+  outline-offset: -2px;
 }
 
 .ethiopian-picker-dialog table {
@@ -162,9 +217,13 @@
 }
 
 .ethiopian-picker-trigger:focus-visible,
-.ethiopian-picker-dialog :is(button, input):focus-visible {
+.ethiopian-picker-dialog button:focus-visible {
   outline: 2px solid var(--ethiopian-picker-focus, #358e50);
   outline-offset: -2px;
+}
+
+.ethiopian-picker-header button:focus-visible {
+  outline-color: var(--ethiopian-picker-header-ink);
 }
 
 .ethiopian-picker-footer {

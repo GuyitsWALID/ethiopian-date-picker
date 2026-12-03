@@ -2,6 +2,7 @@
 
 import {useEffect, useId, useRef, useState, type KeyboardEvent} from "react";
 import {ethiopianMonthDays, isDateInRange, toEthiopianDate, toGregorianDate} from "./calendar";
+import {YearPicker} from "./year-picker";
 
 export type EthiopianDatePickerProps = {
   label: string;
@@ -41,7 +42,7 @@ export function EthiopianDatePicker({label, value, onChange, min, max, today, re
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<string>();
   const [focused, setFocused] = useState<string>();
-  const [yearDraft, setYearDraft] = useState<string>();
+  const [showYears, setShowYears] = useState(false);
   const selectedLabel = toEthiopianDate(value) ? dateLabel.format(utcDate(value)) : "ቀን ይምረጡ";
   const currentDay = today ?? addisDate.format(new Date());
   const anchor = isDateInRange(value, min, max) ? value
@@ -90,7 +91,7 @@ export function EthiopianDatePicker({label, value, onChange, min, max, today, re
       } else {
         setView(undefined);
         setFocused(undefined);
-        setYearDraft(undefined);
+        setShowYears(false);
         window.removeEventListener("scroll", position, true);
         window.removeEventListener("resize", position);
       }
@@ -107,15 +108,19 @@ export function EthiopianDatePicker({label, value, onChange, min, max, today, re
     };
   }, []);
 
-  function commitYear() {
-    const year = Number(yearDraft);
-    if (Number.isInteger(year) && year >= minYear && year <= maxYear && year !== month.year) {
+  function closeYears() {
+    setShowYears(false);
+    yearButton.current?.focus();
+  }
+
+  function selectYear(year: number) {
+    if (year !== month.year) {
       const firstOfMonth = toGregorianDate({year, month: month.month, day: 1});
       if (firstOfMonth) {
         setView(min && firstOfMonth < min ? min : max && firstOfMonth > max ? max : firstOfMonth);
       }
     }
-    setYearDraft(undefined);
+    closeYears();
   }
 
   function select(iso: string) {
@@ -149,29 +154,26 @@ export function EthiopianDatePicker({label, value, onChange, min, max, today, re
         }} />}
       <div ref={dialog} id={dialogId} role="dialog" popover="auto" className="ethiopian-picker-dialog" aria-label="የኢትዮጵያ ዘመን አቆጣጠር">
         <header className="ethiopian-picker-header">
-          {yearDraft === undefined ? (
-            <button ref={yearButton} type="button" className="ethiopian-picker-heading" aria-label={`${monthLabel.format(utcDate(first))}፣ ዓመት ይምረጡ`}
-              onClick={() => setYearDraft(String(month.year))}>
-              {monthLabel.format(utcDate(first))} <span aria-hidden="true">⌄</span>
+          <button ref={yearButton} type="button" className="ethiopian-picker-heading" aria-label={`${monthLabel.format(utcDate(first))}፣ ዓመት ይምረጡ`}
+            aria-haspopup="listbox" aria-expanded={showYears} aria-controls={showYears ? `${dialogId}-years` : undefined}
+            onClick={() => setShowYears((visible) => !visible)}>
+            {monthLabel.format(utcDate(first))} <span aria-hidden="true" className="ethiopian-picker-chevron" />
+          </button>
+          {!showYears && <>
+            <button type="button" className="ethiopian-picker-nav" aria-label="ያለፈው ወር" aria-disabled={!canGoBack}
+              onClick={() => {if (canGoBack) setView(shiftDay(first, -1));}}>
+              <span aria-hidden="true" className="ethiopian-picker-chevron ethiopian-picker-chevron-back" />
             </button>
-          ) : (
-            <input autoFocus type="number" aria-label="ዓመት" min={minYear} max={maxYear} step={1} value={yearDraft}
-              onFocus={(event) => event.currentTarget.select()}
-              onChange={(event) => setYearDraft(event.target.value)} onBlur={commitYear}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") {
-                  event.preventDefault();
-                  commitYear();
-                  requestAnimationFrame(() => yearButton.current?.focus());
-                }
-              }} />
-          )}
-          <button type="button" className="ethiopian-picker-nav" aria-label="ያለፈው ወር" aria-disabled={!canGoBack}
-            onClick={() => {if (canGoBack) setView(shiftDay(first, -1));}}>‹</button>
-          <button type="button" className="ethiopian-picker-nav" aria-label="ቀጣዩ ወር" aria-disabled={!canGoForward}
-            onClick={() => {if (canGoForward) setView(shiftDay(last, 1));}}>›</button>
+            <button type="button" className="ethiopian-picker-nav" aria-label="ቀጣዩ ወር" aria-disabled={!canGoForward}
+              onClick={() => {if (canGoForward) setView(shiftDay(last, 1));}}>
+              <span aria-hidden="true" className="ethiopian-picker-chevron ethiopian-picker-chevron-next" />
+            </button>
+          </>}
           <span className="ethiopian-picker-announcement" aria-live="polite">{monthLabel.format(utcDate(first))}</span>
         </header>
+        {showYears ? (
+          <YearPicker id={`${dialogId}-years`} value={month.year} min={minYear} max={maxYear} onSelect={selectYear} onDismiss={closeYears}/>
+        ) : <>
         <table aria-label={monthLabel.format(utcDate(first))}>
           <thead><tr>{weekdays.map((initial, column) => (
             <th key={initial} scope="col" aria-label={weekdayLong.format(Date.UTC(2024, 0, 8 + column))}>{initial}</th>
@@ -193,6 +195,7 @@ export function EthiopianDatePicker({label, value, onChange, min, max, today, re
         {isDateInRange(currentDay, min, max) && <footer className="ethiopian-picker-footer">
           <button type="button" onClick={() => select(currentDay)}>ዛሬ</button>
         </footer>}
+        </>}
       </div>
     </div>
   );
