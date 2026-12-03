@@ -6,7 +6,11 @@ import "./preview.css";
 
 function Preview() {
   const [date, setDate] = useState("");
-  return <EthiopianDatePicker label="ቀን ይምረጡ" value={date} onChange={setDate} />;
+  return (
+    <div className="demo-field" data-empty={date === ""}>
+      <EthiopianDatePicker label="ቀን ይምረጡ" value={date} onChange={setDate} />
+    </div>
+  );
 }
 
 createRoot(document.getElementById("date-picker")!).render(<Preview />);
