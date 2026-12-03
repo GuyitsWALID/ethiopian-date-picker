@@ -23,6 +23,10 @@ const addisDate = new Intl.DateTimeFormat("sv-SE", {
   timeZone: "Africa/Addis_Ababa", year: "numeric", month: "2-digit", day: "2-digit",
 });
 const weekdays = ["ሰ", "ማ", "ረ", "ሐ", "ዓ", "ቅ", "እ"];
+const firstYear = 1900;
+const lastYear = 2099;
+const firstSupportedDate = toGregorianDate({year: firstYear, month: 1, day: 1})!;
+const lastSupportedDate = toGregorianDate({year: lastYear, month: 13, day: ethiopianMonthDays(lastYear, 13)})!;
 
 function utcDate(iso: string) {
   return new Date(`${iso}T00:00:00Z`);
@@ -43,27 +47,28 @@ export function EthiopianDatePicker({label, value, onChange, min, max, today, re
   const [view, setView] = useState<string>();
   const [focused, setFocused] = useState<string>();
   const [showYears, setShowYears] = useState(false);
-  const selectedLabel = toEthiopianDate(value) ? dateLabel.format(utcDate(value)) : "ቀን ይምረጡ";
+  const selectedLabel = toEthiopianDate(value) ? dateLabel.format(utcDate(value)) : "";
   const currentDay = today ?? addisDate.format(new Date());
-  const anchor = isDateInRange(value, min, max) ? value
-    : min && currentDay < min ? min
-    : max && currentDay > max ? max : currentDay;
-  const month = toEthiopianDate(view ?? anchor)!;
-  const earliest = toEthiopianDate(min ?? "");
-  const latest = toEthiopianDate(max ?? "");
-  const minYear = earliest?.year ?? 1;
-  const maxYear = latest?.year ?? 9990;
+  const lower = min && min > firstSupportedDate ? min : firstSupportedDate;
+  const upper = max && max < lastSupportedDate ? max : lastSupportedDate;
+  const available = lower <= upper;
+  const anchor = isDateInRange(value, lower, upper) ? value
+    : currentDay < lower ? lower : currentDay > upper ? upper : currentDay;
+  const visibleDate = view && isDateInRange(view, lower, upper) ? view : anchor;
+  const month = toEthiopianDate(available ? visibleDate : firstSupportedDate)!;
+  const minYear = toEthiopianDate(lower)?.year ?? firstYear;
+  const maxYear = toEthiopianDate(upper)?.year ?? lastYear;
   const first = toGregorianDate({...month, day: 1})!;
   const monthDays = ethiopianMonthDays(month.year, month.month);
   const last = shiftDay(first, monthDays - 1);
   const firstWeekday = (utcDate(first).getUTCDay() + 6) % 7;
-  const firstEnabled = min && min > first ? min : first;
-  const lastEnabled = max && max < last ? max : last;
+  const firstEnabled = lower > first ? lower : first;
+  const lastEnabled = upper < last ? upper : last;
   const inMonth = (iso: string) => iso >= firstEnabled && iso <= lastEnabled;
   const tabbable = focused && inMonth(focused) ? focused : inMonth(anchor) ? anchor : firstEnabled;
   const weeks = Math.ceil((firstWeekday + monthDays) / 7);
-  const canGoBack = (!min || first > min) && (month.year > 1 || month.month > 1);
-  const canGoForward = (!max || last < max) && (month.year < 9990 || month.month < 13);
+  const canGoBack = first > lower;
+  const canGoForward = last < upper;
 
   useEffect(() => {
     const panel = dialog.current;
@@ -117,7 +122,7 @@ export function EthiopianDatePicker({label, value, onChange, min, max, today, re
     if (year !== month.year) {
       const firstOfMonth = toGregorianDate({year, month: month.month, day: 1});
       if (firstOfMonth) {
-        setView(min && firstOfMonth < min ? min : max && firstOfMonth > max ? max : firstOfMonth);
+        setView(firstOfMonth < lower ? lower : firstOfMonth > upper ? upper : firstOfMonth);
       }
     }
     closeYears();
@@ -142,15 +147,15 @@ export function EthiopianDatePicker({label, value, onChange, min, max, today, re
 
   return (
     <div className="ethiopian-picker" lang="am">
-      <button ref={trigger} type="button" className="ethiopian-picker-trigger" aria-label={`${label}, ${selectedLabel}`}
-        aria-haspopup="dialog" aria-expanded={open} aria-controls={dialogId}>
-        <span>{selectedLabel}</span>
+      <button ref={trigger} type="button" className="ethiopian-picker-trigger" aria-label={selectedLabel ? `${label}, ${selectedLabel}` : label}
+        aria-haspopup="dialog" aria-expanded={open} aria-controls={dialogId} disabled={!available}>
+        {selectedLabel && <span>{selectedLabel}</span>}
         <span className="ethiopian-picker-icon" aria-hidden="true" />
       </button>
       {required && <input className="ethiopian-picker-validation" type="date" aria-label={label} aria-hidden="true" tabIndex={-1}
-        required min={min} max={max} value={value} onChange={() => {}} onInvalid={(event) => {
+        required min={lower} max={upper} value={value} onChange={() => {}} onInvalid={(event) => {
           event.preventDefault();
-          if (!dialog.current?.matches(":popover-open")) dialog.current?.showPopover();
+          if (available && !dialog.current?.matches(":popover-open")) dialog.current?.showPopover();
         }} />}
       <div ref={dialog} id={dialogId} role="dialog" popover="auto" className="ethiopian-picker-dialog" aria-label="የኢትዮጵያ ዘመን አቆጣጠር">
         <header className="ethiopian-picker-header">
@@ -171,7 +176,7 @@ export function EthiopianDatePicker({label, value, onChange, min, max, today, re
           </>}
           <span className="ethiopian-picker-announcement" aria-live="polite">{monthLabel.format(utcDate(first))}</span>
         </header>
-        {showYears ? (
+        {showYears && available ? (
           <YearPicker id={`${dialogId}-years`} value={month.year} min={minYear} max={maxYear} onSelect={selectYear} onDismiss={closeYears}/>
         ) : <>
         <table aria-label={monthLabel.format(utcDate(first))}>
@@ -192,7 +197,7 @@ export function EthiopianDatePicker({label, value, onChange, min, max, today, re
             })}</tr>
           ))}</tbody>
         </table>
-        {isDateInRange(currentDay, min, max) && <footer className="ethiopian-picker-footer">
+        {isDateInRange(currentDay, lower, upper) && <footer className="ethiopian-picker-footer">
           <button type="button" onClick={() => select(currentDay)}>ዛሬ</button>
         </footer>}
         </>}

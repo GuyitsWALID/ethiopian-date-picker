@@ -10,20 +10,39 @@ main {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  gap: clamp(2rem, 6vw, 5rem);
-  max-width: 64rem;
+  gap: clamp(2rem, 7vw, 7rem);
+  max-width: 78rem;
   margin-inline: auto;
   padding: clamp(2rem, 10vh, 6rem) clamp(1.25rem, 5vw, 4rem);
 }
 
 h1 {
   margin: 0;
-  font: 500 clamp(2.75rem, 7vw, 5.25rem)/0.98 Georgia, serif;
+  font: 500 clamp(3rem, 7vw, 6.25rem)/0.98 Georgia, serif;
   letter-spacing: -0.045em;
 }
 
 header > p {
-  max-width: 34ch;
+  max-width: 31ch;
+  font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+}
+
+header > p[lang="am"] {
+  font-size: 1rem;
+}
+
+.install-command {
+  display: inline-block;
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #e5e5e5;
+  border-radius: 0.5rem;
+  background: #f7f7f7;
+  font-size: 0.9375rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 nav {
@@ -44,16 +63,19 @@ section {
 
 section h2 {
   margin: 0 0 0.5rem;
-  font-size: 0.875rem;
+  font-size: 1rem;
   font-weight: 600;
-}
-
-.demo-field[data-empty="true"] .ethiopian-picker-trigger > span:first-child {
-  display: none;
 }
 
 @media (min-width: 46rem) {
   main {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    min-height: 100svh;
+    align-content: center;
+    align-items: center;
+  }
+
+  section {
+    justify-self: center;
   }
 }

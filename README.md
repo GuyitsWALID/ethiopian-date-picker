@@ -33,7 +33,7 @@ export function WorkDate() {
 }
 ```
 
-Use `value=""` for an empty field. Dates and the optional inclusive bounds `min` and `max` use Gregorian `YYYY-MM-DD` in Ethiopian calendar years 1 through 9990. The optional `today` prop overrides the current date in Addis Ababa. Pass `required` to have native form validation open the picker when submission needs a date. Read the selected date from controlled state when submitting.
+Use `value=""` for an empty field. The picker covers Ethiopian years 1900 through 2099, inclusive. Values use Gregorian `YYYY-MM-DD`, as do the optional inclusive `min` and `max` props for narrowing that range. The optional `today` prop overrides the current date in Addis Ababa. Pass `required` to have native form validation open the picker when submission needs a date. Read the selected date from controlled state when submitting.
 
 Use the arrow buttons to browse months. Open the year picker from the calendar heading, then click a year or use the arrow keys and Enter. In the day grid, arrow keys move by day or week, and Home and End move to the edges of the week. Click or tap outside the calendar, or press Escape, to close it.
 
