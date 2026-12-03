@@ -52,33 +52,15 @@ a:focus-visible {
   padding: clamp(1.125rem, 3vw, 2rem);
 }
 
-.example h2 {
+.example > h2 {
   margin: 0;
   font-size: 1.3rem;
 }
 
-.example p {
+.example > p {
   margin: 0.375rem 0 1.25rem;
   color: #3a513c;
   font-size: 0.9375rem;
-}
-
-.month-jump {
-  display: grid;
-  gap: 0.375rem;
-  margin-bottom: 0.75rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-.month-jump select {
-  min-height: 44px;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid #d4c5aa;
-  border-radius: 0.75rem;
-  background: #fff;
-  color: inherit;
-  font: inherit;
 }
 
 .output {

@@ -35,9 +35,9 @@ export function WorkDate() {
 
 Use `value=""` for an empty field. Dates and the optional inclusive bounds `min` and `max` use Gregorian `YYYY-MM-DD` in Ethiopian calendar years 1 through 9990. The optional `today` prop overrides the current date in Addis Ababa. Pass `required` to have native form validation open the picker when submission needs a date. Read the selected date from controlled state when submitting.
 
-The month buttons step across Ethiopian months. Arrow keys move by day or week within the visible month, Home and End move to the edges of the week, and Escape closes the dialog.
+Use the month menu or arrow buttons to browse, or enter an Ethiopian year and press Enter to jump to it. Arrow keys move by day or week within the visible month, and Home and End move to the edges of the week. Click or tap outside the calendar, or press Escape, to close it.
 
-Override `--ethiopian-picker-ink`, `--ethiopian-picker-border`, `--ethiopian-picker-surface`, `--ethiopian-picker-tint`, `--ethiopian-picker-accent`, `--ethiopian-picker-selected-text`, or `--ethiopian-picker-focus` on an ancestor to match your app.
+Override `--ethiopian-picker-ink`, `--ethiopian-picker-border`, `--ethiopian-picker-grid`, `--ethiopian-picker-surface`, `--ethiopian-picker-tint`, `--ethiopian-picker-accent`, `--ethiopian-picker-selected-text`, or `--ethiopian-picker-focus` on an ancestor to match your app.
 
 ## Build locally
 
