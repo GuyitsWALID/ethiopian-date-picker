@@ -1,6 +1,6 @@
 .ethiopian-picker {
   min-width: 0;
-  color: var(--ethiopian-picker-ink, #1d2a1f);
+  color: var(--ethiopian-picker-ink, #202020);
 }
 
 .ethiopian-picker-trigger,
@@ -18,7 +18,7 @@
   width: 100%;
   min-height: 48px;
   padding: 0.5rem 0.75rem;
-  border: 1px solid var(--ethiopian-picker-border, #d4c5aa);
+  border: 1px solid var(--ethiopian-picker-border, #d9d9d9);
   border-radius: 0.75rem;
   background: var(--ethiopian-picker-surface, #fff);
   text-align: start;
@@ -46,7 +46,7 @@
 }
 
 .ethiopian-picker-dialog {
-  --ethiopian-picker-header-ink: #303030;
+  --ethiopian-picker-header-ink: var(--ethiopian-picker-accent, #303030);
   box-sizing: border-box;
   position: fixed;
   inset: auto;
@@ -59,9 +59,9 @@
   padding: 0.375rem 0.625rem;
   color: inherit;
   background: var(--ethiopian-picker-surface, #fff);
-  border: 1px solid var(--ethiopian-picker-border, #d4c5aa);
+  border: 1px solid var(--ethiopian-picker-border, #d9d9d9);
   border-radius: 0.875rem;
-  box-shadow: 0 8px 24px #10181120;
+  box-shadow: 0 8px 24px #0000001f;
   font-size: 0.875rem;
 }
 
@@ -161,7 +161,7 @@
 }
 
 .ethiopian-picker-year-options [role="option"]:hover:not([aria-selected="true"]) {
-  background: #f0f0f0;
+  background: var(--ethiopian-picker-tint, #f3f3f3);
 }
 
 .ethiopian-picker-year-options [aria-selected="true"] {
@@ -199,7 +199,7 @@
 
 .ethiopian-picker-dialog button:hover:not(:disabled, [aria-disabled="true"], [aria-pressed="true"]),
 .ethiopian-picker-trigger:hover {
-  background: var(--ethiopian-picker-tint, #f8f6f2);
+  background: var(--ethiopian-picker-tint, #f3f3f3);
 }
 
 .ethiopian-picker-dialog button[aria-current="date"] {
@@ -208,7 +208,7 @@
 
 .ethiopian-picker-dialog button[aria-pressed="true"]:not(:disabled) {
   color: var(--ethiopian-picker-selected-text, #fff);
-  background: var(--ethiopian-picker-accent, #1d2a1f);
+  background: var(--ethiopian-picker-accent, #303030);
 }
 
 .ethiopian-picker-dialog button:is(:disabled, [aria-disabled="true"]) {
@@ -218,7 +218,7 @@
 
 .ethiopian-picker-trigger:focus-visible,
 .ethiopian-picker-dialog button:focus-visible {
-  outline: 2px solid var(--ethiopian-picker-focus, #358e50);
+  outline: 2px solid var(--ethiopian-picker-focus, #303030);
   outline-offset: -2px;
 }
 

@@ -5,20 +5,8 @@ import "ethiopian-date-picker-react/styles.css";
 import "./preview.css";
 
 function Preview() {
-  const [date, setDate] = useState("2022-09-11");
-  return (
-    <>
-      <EthiopianDatePicker
-        label="ቀን ይምረጡ"
-        value={date}
-        onChange={setDate}
-      />
-      <div className="output">
-        <span>Gregorian date</span>
-        <output aria-label="Gregorian date">{date}</output>
-      </div>
-    </>
-  );
+  const [date, setDate] = useState("");
+  return <EthiopianDatePicker label="ቀን ይምረጡ" value={date} onChange={setDate} />;
 }
 
 createRoot(document.getElementById("date-picker")!).render(<Preview />);
