@@ -1,0 +1,85 @@
+body {
+  margin: 0;
+  color: #f4f3e9;
+  background: #182c23;
+  font: 1rem/1.6 system-ui, sans-serif;
+}
+
+main {
+  display: grid;
+  gap: clamp(2rem, 7vw, 7rem);
+  align-items: center;
+  max-width: 66rem;
+  margin: auto;
+  min-height: 100svh;
+  box-sizing: border-box;
+  padding: clamp(1.5rem, 5vw, 4rem);
+}
+
+main > header p {
+  max-width: 32ch;
+  color: #d1e0cd;
+}
+
+h1 {
+  margin: 0;
+  font: 500 clamp(3rem, 8vw, 6.5rem)/0.98 Georgia, serif;
+  letter-spacing: -0.055em;
+}
+
+nav {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin-top: 1.5rem;
+}
+
+a {
+  color: #deedc9;
+  text-underline-offset: 0.25em;
+}
+
+a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.example {
+  color: #1d2a1f;
+  background: #f8f6f2;
+  border: 1px solid #d4c5aa;
+  border-radius: 1.25rem;
+  padding: clamp(1.125rem, 3vw, 2rem);
+}
+
+.example h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.example p {
+  margin: 0.375rem 0 1.25rem;
+  color: #3a513c;
+  font-size: 0.9375rem;
+}
+
+.output {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #d4c5aa;
+  font-size: 0.875rem;
+}
+
+.output output {
+  font-family: ui-monospace, monospace;
+  font-weight: 700;
+}
+
+@media (min-width: 46rem) {
+  main { grid-template-columns: 1.2fr 1fr; }
+}
